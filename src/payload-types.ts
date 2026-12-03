@@ -105,9 +105,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'image-placeholder': ImagePlaceholder;
+    notifications: Notification;
   };
   globalsSelect: {
     'image-placeholder': ImagePlaceholderSelect<false> | ImagePlaceholderSelect<true>;
+    notifications: NotificationsSelect<false> | NotificationsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -788,6 +790,26 @@ export interface ImagePlaceholder {
  */
 export interface ImagePlaceholderSelect<T extends boolean = true> {
   ImagePlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications".
+ */
+export interface Notification {
+  id: string;
+  eventSubmissionEmails?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications_select".
+ */
+export interface NotificationsSelect<T extends boolean = true> {
+  eventSubmissionEmails?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
