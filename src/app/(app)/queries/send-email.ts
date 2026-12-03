@@ -21,6 +21,17 @@ async function formatCategoryIdsForEmail(ids: string[]): Promise<string> {
   return ids.map((id) => nameById.get(id) ?? id).join(', ')
 }
 
+// Interrupteur « Notifications » dans l'admin Payload. Activé par défaut :
+// si le réglage n'a jamais été enregistré ou ne peut pas être lu, on envoie.
+async function eventSubmissionEmailsEnabled(): Promise<boolean> {
+  try {
+    const settings = await payload.findGlobal({ slug: 'notifications', overrideAccess: true })
+    return settings.eventSubmissionEmails !== false
+  } catch {
+    return true
+  }
+}
+
 export type SendEmailProps = {
   email: string
 } & (
@@ -60,6 +71,9 @@ export async function sendEmail(props: SendEmailProps) {
       event_kind,
     } = props
     try {
+      if (!(await eventSubmissionEmailsEnabled())) {
+        return { ok: true, skipped: true }
+      }
       const genresLabel = await formatCategoryIdsForEmail(genres)
       const res = await resend.emails.send({
         from: 'Goazen <events@goazen.info>',

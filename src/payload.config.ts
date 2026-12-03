@@ -10,6 +10,7 @@ import Users from './collections/Users'
 import Medias from './collections/Medias'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { ImagePlaceholder } from './app/globals/ImagePlaceholder'
+import { Notifications } from './app/globals/Notifications'
 import Events from './collections/Events'
 import Categories from './collections/Categories'
 import Locations from './collections/Locations'
@@ -40,7 +41,7 @@ const config = buildConfig({
   },
   collections: [Users, Medias, Events, Categories, Locations, Cities, SpecialEvents, EmailConsents],
   editor: lexicalEditor(),
-  globals: [ImagePlaceholder],
+  globals: [ImagePlaceholder, Notifications],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
