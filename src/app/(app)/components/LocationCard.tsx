@@ -8,10 +8,12 @@ function LocationCard({
   location,
   isEven,
   placeholderImageUrl,
+  priority = false,
 }: {
   location?: LocationCardDoc
   isEven: boolean
   placeholderImageUrl: string
+  priority?: boolean
 }) {
   if (!location) return
   const imageUrl = location.imageUrl || placeholderImageUrl
@@ -40,7 +42,11 @@ function LocationCard({
               width={640}
               height={360}
               className="h-[300px] w-full object-cover transition hover:scale-110"
-              priority={true}
+              // Seules les premières cartes sont chargées d'emblée : avec priority
+              // partout, /salles-de-concert demandait toutes les miniatures d'un
+              // coup, chacune via une fonction + une requête Mongo (rafales qui
+              // saturaient les connexions du cluster).
+              priority={priority}
               unoptimized
             />
           </CardContent>

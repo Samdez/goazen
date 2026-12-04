@@ -63,6 +63,7 @@ export default function LocationsGrid({
           location={location}
           key={location.id}
           placeholderImageUrl={placeholderImageUrl}
+          priority={i < 2}
         />
       ))}
       {hasNextPage && (

@@ -24,6 +24,14 @@ import { mcpPlugin } from '@payloadcms/plugin-mcp'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+// URL publique du bucket S3 (ou d'un CDN devant lui), sans slash final, ex.
+// https://<bucket>.s3.<region>.amazonaws.com. Si elle est définie, les images
+// sont servies directement depuis S3 au lieu de passer par /api/medias/file/*,
+// où chaque fichier relance une fonction et une requête Mongo : une rafale de
+// miniatures suffisait à saturer les 500 connexions du cluster M0.
+// Ne la définir qu'une fois le bucket lisible publiquement, sinon les images cassent.
+const S3_PUBLIC_URL = process.env.S3_PUBLIC_URL?.replace(/\/+$/, '')
+
 const config = buildConfig({
   admin: {
     user: Users.slug,
@@ -53,7 +61,9 @@ const config = buildConfig({
       socketTimeoutMS: 15000,
       maxIdleTimeMS: 10000,
       connectTimeoutMS: 5000,
-      minPoolSize: 1,
+      // 0 : une instance inactive ne garde aucune connexion ouverte (avec 1, elle
+      // en gardait une par nœud du replica set, soit 3 par instance Vercel).
+      minPoolSize: 0,
       maxPoolSize: 5,
       maxConnecting: 2,
       waitQueueTimeoutMS: 5000,
@@ -64,7 +74,13 @@ const config = buildConfig({
     payloadCloudPlugin(),
     s3Storage({
       collections: {
-        medias: true,
+        medias: S3_PUBLIC_URL
+          ? {
+              disablePayloadAccessControl: true,
+              generateFileURL: ({ filename, prefix }) =>
+                `${S3_PUBLIC_URL}/${prefix ? `${prefix}/` : ''}${encodeURIComponent(filename)}`,
+            }
+          : true,
       },
       bucket: process.env.S3_BUCKET || '',
       config: {
