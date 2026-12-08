@@ -9,7 +9,11 @@ export default async function SpecialEventBanner({ event }: { event: SpecialEven
   let eventUrl = ''
   let singleEvent = null
   if (isSingleEvent) {
-    singleEvent = await getEvent(event.events?.docs?.[0] as string)
+    // La jointure `events` renvoie des docs peuplés (objets) ou de simples ids
+    // selon la profondeur de la requête : on ne passe que l'id à getEvent.
+    const first = event.events?.docs?.[0]
+    const firstId = typeof first === 'object' && first !== null ? first.id : first
+    singleEvent = await getEvent(firstId as string)
     eventUrl = buildEventUrl(singleEvent)
   } else {
     eventUrl = `/concerts/evenement/${event.slug}`
