@@ -5,6 +5,7 @@ import { REGIONS } from '@/app/(app)/constants'
 import { clearOtherHighlightsOnSameDay } from './hooks/clear-other-highlights'
 import { clearRegionWhenLocated } from './hooks/clear-region-when-located'
 import { normalizeTicketingUrl } from '@/lib/ticketing-url'
+import { normalizeEventDate } from '@/lib/event-date'
 import { tagsForEventChange } from '@/lib/cache-tags'
 import { revalidateCacheTags } from '@/lib/revalidate-cache'
 
@@ -66,6 +67,12 @@ const Events: CollectionConfig = {
       type: 'date',
       required: true,
       index: true,
+      // Toujours midi UTC de la journée parisienne, quel que soit le chemin
+      // d'écriture (admin, formulaire, API, MCP) : c'est ce que comparent les
+      // filtres de la liste admin. Voir src/lib/event-date.ts.
+      hooks: {
+        beforeValidate: [({ value }) => normalizeEventDate(value)],
+      },
     },
     { name: 'time', type: 'text' },
     {
