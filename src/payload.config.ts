@@ -19,6 +19,7 @@ import { buildEventSEODescription, buildEventSEOTitle } from './config-utils'
 import Cities from './collections/Cities'
 import SpecialEvents from './collections/SpecialEvents'
 import EmailConsents from './collections/EmailConsents'
+import InstagramImports from './collections/InstagramImports'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
 
 const filename = fileURLToPath(import.meta.url)
@@ -47,7 +48,17 @@ const config = buildConfig({
       ],
     },
   },
-  collections: [Users, Medias, Events, Categories, Locations, Cities, SpecialEvents, EmailConsents],
+  collections: [
+    Users,
+    Medias,
+    Events,
+    Categories,
+    Locations,
+    Cities,
+    SpecialEvents,
+    EmailConsents,
+    InstagramImports,
+  ],
   editor: lexicalEditor(),
   globals: [ImagePlaceholder, Notifications],
   secret: process.env.PAYLOAD_SECRET || '',

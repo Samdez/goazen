@@ -158,6 +158,16 @@ const Events: CollectionConfig = {
     },
     { name: 'contact_email', type: 'text' },
     {
+      name: 'source_url',
+      type: 'text',
+      label: 'Post Instagram source',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (data) => Boolean(data.source_url),
+      },
+    },
+    {
       name: 'slug',
       type: 'text',
       hooks: {

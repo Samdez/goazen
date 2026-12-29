@@ -75,6 +75,7 @@ export interface Config {
     cities: City;
     'special-events': SpecialEvent;
     'email-consents': EmailConsent;
+    'instagram-imports': InstagramImport;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -94,6 +95,7 @@ export interface Config {
     cities: CitiesSelect<false> | CitiesSelect<true>;
     'special-events': SpecialEventsSelect<false> | SpecialEventsSelect<true>;
     'email-consents': EmailConsentsSelect<false> | EmailConsentsSelect<true>;
+    'instagram-imports': InstagramImportsSelect<false> | InstagramImportsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -336,6 +338,7 @@ export interface Event {
   add_to_selection?: boolean | null;
   ticketing_url?: string | null;
   contact_email?: string | null;
+  source_url?: string | null;
   slug?: string | null;
   meta?: {
     title?: string | null;
@@ -444,6 +447,22 @@ export interface EmailConsent {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "instagram-imports".
+ */
+export interface InstagramImport {
+  id: string;
+  post_id: string;
+  post_url: string;
+  author?: string | null;
+  status: 'en_cours' | 'importe' | 'sans_event' | 'echec';
+  attempts?: number | null;
+  note?: string | null;
+  events?: (string | Event)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -497,6 +516,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'email-consents';
         value: string | EmailConsent;
+      } | null)
+    | ({
+        relationTo: 'instagram-imports';
+        value: string | InstagramImport;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -638,6 +661,7 @@ export interface EventsSelect<T extends boolean = true> {
   add_to_selection?: T;
   ticketing_url?: T;
   contact_email?: T;
+  source_url?: T;
   slug?: T;
   meta?:
     | T
@@ -730,6 +754,21 @@ export interface SpecialEventsSelect<T extends boolean = true> {
 export interface EmailConsentsSelect<T extends boolean = true> {
   email?: T;
   consentedAt?: T;
+  events?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "instagram-imports_select".
+ */
+export interface InstagramImportsSelect<T extends boolean = true> {
+  post_id?: T;
+  post_url?: T;
+  author?: T;
+  status?: T;
+  attempts?: T;
+  note?: T;
   events?: T;
   updatedAt?: T;
   createdAt?: T;
